@@ -6177,8 +6177,15 @@ if(!window.__mollatEmailChangeClickBound){
    if((data.user.email||'').toLowerCase()===TARGET_ACCOUNT_EMAIL){say('ئەم ئیمەیڵە پێشتر لە هەژمارەکەتدا بەکاردەهێنرێت.');return;}
    const confirmed=window.confirm('ئایا دڵنیایت ئیمەیڵی چوونەژوورەوە بگۆڕیت بۆ '+TARGET_ACCOUNT_EMAIL+'؟ لینکی پشتڕاستکردنەوە بۆ ئیمەیڵە نوێیەکە دەنێردرێت.');
    if(!confirmed){say('داواکاری گۆڕینی ئیمەیڵ هەڵوەشێندرایەوە.');return;}
-   const result=await db.auth.updateUser({email:TARGET_ACCOUNT_EMAIL},{emailRedirectTo:'https://mollat-system.github.io/mollatsystem/'});
-   if(result.error){say('داواکاری گۆڕینی ئیمەیڵ سەرکەوتوو نەبوو: '+result.error.message);return;}
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
+   if(sessionError||!sessionData?.session?.access_token){say('دانیشتنی چوونەژوورەوە بەردەست نییە؛ تکایە دووبارە بچۆ ژوورەوە.');return;}
+   const updateResponse=await window.fetch(SUPABASE_URL+'/auth/v1/user?redirect_to='+encodeURIComponent('https://mollat-system.github.io/mollatsystem/'),{
+    method:'PUT',
+    headers:{'apikey':KEY,'Authorization':'Bearer '+sessionData.session.access_token,'Content-Type':'application/json'},
+    body:JSON.stringify({email:TARGET_ACCOUNT_EMAIL})
+   });
+   const updateBody=await updateResponse.json().catch(()=>({}));
+   if(!updateResponse.ok){say('داواکاری گۆڕینی ئیمەیڵ سەرکەوتوو نەبوو: '+(updateBody.msg||updateBody.message||updateBody.error_description||updateBody.error||'هەڵەی نادیار'));return;}
    say('داواکاری گۆڕینی ئیمەیڵ نێردرا بۆ '+TARGET_ACCOUNT_EMAIL+'. تکایە ئیمەیڵەکە پشتڕاست بکەرەوە؛ پاش پشتڕاستکردنەوە ئیمەیڵی هەژمار دەگۆڕێت.');
   }catch(e){say('هەڵە لە گۆڕینی ئیمەیڵ: '+(e?.message||String(e)));}
   finally{button.dataset.busy='0';button.disabled=false;button.textContent=original;}
@@ -8823,55 +8830,5 @@ html body #app section#registeredOrganizations .registered-org-list .registered-
 }
 </style>
 
-<script id="mollat-email-change-independent-handler-v2">
-/* Independent click handler: runs separately from the main application script. */
-(function(){
-  if(window.__mollatEmailChangeIndependentV2) return;
-  window.__mollatEmailChangeIndependentV2 = true;
-  window.addEventListener('click', async function(event){
-    var target = event.target;
-    var button = target && target.closest ? target.closest('#changeAccountEmail') : null;
-    if(!button) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    if(button.dataset.emailChangeBusy === '1') return;
-    button.dataset.emailChangeBusy = '1';
-    var originalText = button.textContent;
-    button.disabled = true;
-    button.textContent = 'تکایە چاوەڕێ بکە...';
-    try {
-      if(!navigator.onLine) throw new Error('ئینتەرنێت پەیوەست نییە.');
-      if(!window.supabase || !window.supabase.createClient) throw new Error('کتێبخانەی پەیوەندی بە داتابەیس بارنەبووە.');
-      var client = window.__mollatDb;
-      if(!client) throw new Error('پەیوەندی سەرەکیی سیستەم ئامادە نییە؛ پەڕەکە دووبارە بکەرەوە.');
-      var userResult = await client.auth.getUser();
-      if(userResult.error) throw userResult.error;
-      if(!userResult.data || !userResult.data.user) throw new Error('هەژمارەکە نەدۆزرایەوە؛ تکایە دووبارە بچۆ ژوورەوە.');
-      var targetEmail = 'info.mollat@gmail.com';
-      if(String(userResult.data.user.email || '').toLowerCase() === targetEmail) {
-        window.alert('ئەم ئیمەیڵە پێشتر لە هەژمارەکەتدا بەکاردەهێنرێت.');
-        return;
-      }
-      if(!window.confirm('ئایا دڵنیایت ئیمەیڵی چوونەژوورەوە بگۆڕیت بۆ '+targetEmail+'؟ لینکی پشتڕاستکردنەوە بۆ ئیمەیڵە نوێیەکە دەنێردرێت.')) {
-        window.alert('داواکاری گۆڕینی ئیمەیڵ هەڵوەشێندرایەوە؛ ئیمەیڵی ئێستا ناگۆڕێت.');
-        return;
-      }
-      var updateResult = await client.auth.updateUser(
-        {email:targetEmail},
-        {emailRedirectTo:'https://mollat-system.github.io/mollatsystem/'}
-      );
-      if(updateResult.error) throw updateResult.error;
-      window.alert('داواکاری گۆڕینی ئیمەیڵ نێردرا بۆ '+targetEmail+'. بۆ تەواوکردنی گۆڕانکارییەکە، لینکی پشتڕاستکردنەوەی ئیمەیڵە نوێیەکە بکەرەوە.');
-    } catch(error) {
-      window.alert('گۆڕینی ئیمەیڵ سەرکەوتوو نەبوو: '+(error && error.message ? error.message : String(error)));
-    } finally {
-      button.dataset.emailChangeBusy = '0';
-      button.disabled = false;
-      button.textContent = originalText;
-    }
-  }, true);
-})();
-</script>
 </body>
 </html>
