@@ -24,8 +24,8 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var refresh: SwipeRefreshLayout
     private var chooser: ValueCallback<Array<Uri>>? = null
-    private val appUrl = "https://mollatsystem.github.io/-/"
-    private val trustedHosts = listOf("mollatsystem.github.io", "znomldkvmhbvvbzqldmi.supabase.co", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com")
+    private val appUrl = "https://mollat-system.github.io/mollatsystem/"
+    private val trustedHosts = listOf("mollat-system.github.io", "znomldkvmhbvvbzqldmi.supabase.co", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
