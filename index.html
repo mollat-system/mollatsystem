@@ -4688,7 +4688,7 @@ html body #supportCenter:is(.active,.support-floating-open) #supportPickImagesBt
 <div id="msg" class="msg hidden"></div></main></div></section></div>
 <script>
 const SUPABASE_URL='https://znomldkvmhbvvbzqldmi.supabase.co',KEY='sb_publishable_z_f3Wc32pGg6in2tDRq5Ug_yg4XqoLH';const TARGET_ACCOUNT_EMAIL='info.mollat@gmail.com';
-try{const oldSession=localStorage.getItem('employee-leave-system-auth'),authKey='sb-znomldkvmhbvvbzqldmi-auth-token';if(oldSession&&!localStorage.getItem(authKey))localStorage.setItem(authKey,oldSession)}catch(e){}const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);
+try{const oldSession=localStorage.getItem('employee-leave-system-auth'),authKey='sb-znomldkvmhbvvbzqldmi-auth-token';if(oldSession&&!localStorage.getItem(authKey))localStorage.setItem(authKey,oldSession)}catch(e){}const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.__mollatDb=db;const $=id=>document.getElementById(id);
 const newOrgPasswordToggle=$('toggleNewOrgPassword'); if(newOrgPasswordToggle)newOrgPasswordToggle.addEventListener('click',()=>{const field=$('newOrgPassword'),show=field.type==='password';field.type=show?'text':'password';newOrgPasswordToggle.textContent=show?'شاردنەوە':'نیشاندان';newOrgPasswordToggle.setAttribute('aria-label',show?'شاردنەوەی وشەی نهێنی':'نیشاندانی وشەی نهێنی');newOrgPasswordToggle.setAttribute('aria-pressed',show?'true':'false');field.focus();});
 // ڕێکخستنی ژمارەکانی پاسۆرد بەبێ گۆڕینی پیت و هێماکان
 function passwordDigitVariants(value){
@@ -8843,11 +8843,8 @@ html body #app section#registeredOrganizations .registered-org-list .registered-
     try {
       if(!navigator.onLine) throw new Error('ئینتەرنێت پەیوەست نییە.');
       if(!window.supabase || !window.supabase.createClient) throw new Error('کتێبخانەی پەیوەندی بە داتابەیس بارنەبووە.');
-      var client = window.supabase.createClient(
-        'https://znomldkvmhbvvbzqldmi.supabase.co',
-        'sb_publishable_z_f3Wc32pGg6in2tDRq5Ug_yg4XqoLH',
-        {auth:{storageKey:'sb-znomldkvmhbvvbzqldmi-auth-token',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}}
-      );
+      var client = window.__mollatDb;
+      if(!client) throw new Error('پەیوەندی سەرەکیی سیستەم ئامادە نییە؛ پەڕەکە دووبارە بکەرەوە.');
       var userResult = await client.auth.getUser();
       if(userResult.error) throw userResult.error;
       if(!userResult.data || !userResult.data.user) throw new Error('هەژمارەکە نەدۆزرایەوە؛ تکایە دووبارە بچۆ ژوورەوە.');
